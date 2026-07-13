@@ -1,0 +1,17 @@
+# Reference only — scripts/02-ssh-hardening.sh edits the live
+# /etc/ssh/sshd_config in place (with a timestamped backup) rather than
+# overwriting it wholesale, to preserve any distro-specific settings.
+#
+# Key hardened directives applied:
+
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+ChallengeResponseAuthentication no
+UsePAM yes
+X11Forwarding no
+MaxAuthTries 3
+ClientAliveInterval 300
+ClientAliveCountMax 2
+Port 2222
+AllowUsers your_admin_user

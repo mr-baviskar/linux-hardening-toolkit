@@ -1,0 +1,10 @@
+# Reference listing of cron jobs installed by this toolkit.
+# These are written automatically to /etc/cron.d/ by the scripts —
+# you do not need to install this file manually.
+
+# Installed by scripts/07-backup.sh -> /etc/cron.d/server-hardening-backup
+# Runs nightly backup at 2:00 AM as root
+0 2 * * * root /usr/local/bin/run-backup.sh
+
+# Health monitoring runs via systemd timer instead of cron — see
+# systemd/health-monitor.service and systemd/health-monitor.timer

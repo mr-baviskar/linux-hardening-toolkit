@@ -1,0 +1,11 @@
+// Reference copy — scripts/05-auto-updates.sh edits the live
+// /etc/apt/apt.conf.d/50unattended-upgrades in place.
+//
+// Key settings enabled:
+
+Unattended-Upgrade::Allowed-Origins {
+    "${distro_id}:${distro_codename}-security";
+};
+
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
