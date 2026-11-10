@@ -5,6 +5,7 @@
 set -euo pipefail
 
 DRY_RUN="${DRY_RUN:-false}"
+STATE_DIR="${STATE_DIR:-/var/lib/server-hardening-toolkit}"
 
 run() {
     if [[ "$DRY_RUN" == "true" ]]; then
@@ -23,7 +24,7 @@ if ! command -v ufw &>/dev/null; then
 fi
 
 SSH_PORT=22
-[[ -f /tmp/.hardening_ssh_port ]] && SSH_PORT="$(cat /tmp/.hardening_ssh_port)"
+[[ -f "$STATE_DIR/ssh_port" ]] && SSH_PORT="$(cat "$STATE_DIR/ssh_port")"
 
 read -rp "Allow HTTP (80)? [y/N]: " ALLOW_HTTP
 read -rp "Allow HTTPS (443)? [y/N]: " ALLOW_HTTPS

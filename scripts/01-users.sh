@@ -5,6 +5,7 @@
 set -euo pipefail
 
 DRY_RUN="${DRY_RUN:-false}"
+STATE_DIR="${STATE_DIR:-/var/lib/server-hardening-toolkit}"
 
 run() {
     if [[ "$DRY_RUN" == "true" ]]; then
@@ -17,6 +18,14 @@ run() {
 echo "--- User & Group Setup ---"
 
 read -rp "Enter new admin username: " NEW_USER
+if [[ -z "$NEW_USER" ]]; then
+    echo "ERROR: username cannot be empty." >&2
+    exit 1
+fi
+if ! [[ "$NEW_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+    echo "ERROR: '$NEW_USER' is not a valid username (lowercase letters, digits, '_' or '-')." >&2
+    exit 1
+fi
 read -rp "Add to a custom group (e.g. 'developers')? [leave blank to skip]: " CUSTOM_GROUP
 
 if id "$NEW_USER" &>/dev/null; then
@@ -55,4 +64,10 @@ echo ">>> Do this BEFORE running the SSH hardening module, or you will lock your
 echo ""
 
 # Persist username for later modules (e.g. SSH hardening allowlist)
-echo "$NEW_USER" > /tmp/.hardening_admin_user
+if [[ "$DRY_RUN" == "false" ]]; then
+    mkdir -p -m 700 "$STATE_DIR"
+    printf '%s\n' "$NEW_USER" > "$STATE_DIR/admin_user"
+    chmod 600 "$STATE_DIR/admin_user"
+else
+    echo "[DRY-RUN] Would record admin user '$NEW_USER' for later modules"
+fi

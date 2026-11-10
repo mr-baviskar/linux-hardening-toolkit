@@ -6,6 +6,7 @@
 set -euo pipefail
 
 DRY_RUN="${DRY_RUN:-false}"
+STATE_DIR="${STATE_DIR:-/var/lib/server-hardening-toolkit}"
 SSHD_CONFIG="/etc/ssh/sshd_config"
 BACKUP="/etc/ssh/sshd_config.bak.$(date +%F_%H-%M-%S)"
 
@@ -20,7 +21,7 @@ run() {
 echo "--- SSH Hardening ---"
 
 ADMIN_USER="unknown"
-[[ -f /tmp/.hardening_admin_user ]] && ADMIN_USER="$(cat /tmp/.hardening_admin_user)"
+[[ -f "$STATE_DIR/admin_user" ]] && ADMIN_USER="$(cat "$STATE_DIR/admin_user")"
 
 if [[ "$ADMIN_USER" != "unknown" ]]; then
     KEY_FILE="/home/$ADMIN_USER/.ssh/authorized_keys"
@@ -55,7 +56,7 @@ apply_setting() {
 apply_setting "PermitRootLogin" "no"
 apply_setting "PasswordAuthentication" "no"
 apply_setting "PubkeyAuthentication" "yes"
-apply_setting "ChallengeResponseAuthentication" "no"
+apply_setting "KbdInteractiveAuthentication" "no"
 apply_setting "UsePAM" "yes"
 apply_setting "X11Forwarding" "no"
 apply_setting "MaxAuthTries" "3"
@@ -72,8 +73,9 @@ fi
 echo "Validating sshd config syntax..."
 if [[ "$DRY_RUN" == "false" ]]; then
     if sshd -t; then
-        echo "Config OK. Restarting sshd..."
-        systemctl restart sshd
+        echo "Config OK. Restarting SSH service..."
+        # Ubuntu/Debian ship the unit as 'ssh'; fall back to 'sshd' elsewhere.
+        systemctl restart ssh 2>/dev/null || systemctl restart sshd
         echo "SSH hardened. New port: $SSH_PORT"
         echo ">>> Test this in a NEW terminal before closing this session:"
         echo "    ssh -p $SSH_PORT $ADMIN_USER@<server-ip>"
@@ -87,4 +89,10 @@ else
 fi
 
 echo ">>> Remember to update your firewall rule for port $SSH_PORT (handled in 03-firewall.sh)"
-echo "$SSH_PORT" > /tmp/.hardening_ssh_port
+if [[ "$DRY_RUN" == "false" ]]; then
+    mkdir -p -m 700 "$STATE_DIR"
+    printf '%s\n' "$SSH_PORT" > "$STATE_DIR/ssh_port"
+    chmod 600 "$STATE_DIR/ssh_port"
+else
+    echo "[DRY-RUN] Would record SSH port $SSH_PORT for later modules"
+fi

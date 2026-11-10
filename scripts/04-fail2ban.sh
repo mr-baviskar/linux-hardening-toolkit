@@ -6,6 +6,7 @@ set -euo pipefail
 
 DRY_RUN="${DRY_RUN:-false}"
 SCRIPT_DIR="${SCRIPT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+STATE_DIR="${STATE_DIR:-/var/lib/server-hardening-toolkit}"
 
 run() {
     if [[ "$DRY_RUN" == "true" ]]; then
@@ -24,7 +25,7 @@ if ! command -v fail2ban-client &>/dev/null; then
 fi
 
 SSH_PORT=22
-[[ -f /tmp/.hardening_ssh_port ]] && SSH_PORT="$(cat /tmp/.hardening_ssh_port)"
+[[ -f "$STATE_DIR/ssh_port" ]] && SSH_PORT="$(cat "$STATE_DIR/ssh_port")"
 
 JAIL_LOCAL="/etc/fail2ban/jail.local"
 

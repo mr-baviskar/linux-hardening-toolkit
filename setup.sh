@@ -15,10 +15,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOG_DIR="$SCRIPT_DIR/logs"
 LOG_FILE="$LOG_DIR/setup_$(date +%F_%H-%M-%S).log"
+STATE_DIR="${STATE_DIR:-/var/lib/server-hardening-toolkit}"
 DRY_RUN=false
 ONLY_MODULE=""
 
 mkdir -p "$LOG_DIR"
+# Root-only state dir shared between modules (avoids world-writable /tmp files).
+mkdir -p -m 700 "$STATE_DIR"
 
 # ---------- Colors ----------
 RED='\033[0;31m'
@@ -43,7 +46,12 @@ error() { log "ERROR" "${RED}$*${NC}"; }
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --dry-run) DRY_RUN=true; shift ;;
-        --only) ONLY_MODULE="$2"; shift 2 ;;
+        --only)
+            if [[ $# -lt 2 ]]; then
+                error "--only requires a module number (e.g. --only 03)"
+                exit 1
+            fi
+            ONLY_MODULE="$2"; shift 2 ;;
         -h|--help)
             echo "Usage: sudo ./setup.sh [--dry-run] [--only <module-number>]"
             exit 0
@@ -55,6 +63,7 @@ done
 export DRY_RUN
 export SCRIPT_DIR
 export LOG_FILE
+export STATE_DIR
 
 # ---------- Pre-flight checks ----------
 if [[ $EUID -ne 0 ]]; then
@@ -74,6 +83,7 @@ info "=========================================="
 
 # ---------- Run modules ----------
 FAILED_MODULES=()
+RAN_MODULES=0
 
 for script in "$SCRIPT_DIR"/scripts/*.sh; do
     module_name="$(basename "$script")"
@@ -82,6 +92,8 @@ for script in "$SCRIPT_DIR"/scripts/*.sh; do
     if [[ -n "$ONLY_MODULE" && "$module_num" != "$ONLY_MODULE" ]]; then
         continue
     fi
+
+    RAN_MODULES=$((RAN_MODULES + 1))
 
     info "------------------------------------------"
     info "Running module: $module_name"
@@ -94,6 +106,11 @@ for script in "$SCRIPT_DIR"/scripts/*.sh; do
         FAILED_MODULES+=("$module_name")
     fi
 done
+
+if [[ -n "$ONLY_MODULE" && "$RAN_MODULES" -eq 0 ]]; then
+    error "No module matched --only $ONLY_MODULE (expected e.g. 01..08)."
+    exit 1
+fi
 
 # ---------- Summary ----------
 info "=========================================="

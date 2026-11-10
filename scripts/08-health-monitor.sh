@@ -21,9 +21,9 @@ run() {
 
 echo "--- Health Monitoring Setup ---"
 
-read -rp "CPU usage alert threshold %% [85]: " CPU_THRESHOLD
-read -rp "Memory usage alert threshold %% [85]: " MEM_THRESHOLD
-read -rp "Disk usage alert threshold %% [85]: " DISK_THRESHOLD
+read -rp "CPU usage alert threshold % [85]: " CPU_THRESHOLD
+read -rp "Memory usage alert threshold % [85]: " MEM_THRESHOLD
+read -rp "Disk usage alert threshold % [85]: " DISK_THRESHOLD
 CPU_THRESHOLD="${CPU_THRESHOLD:-85}"
 MEM_THRESHOLD="${MEM_THRESHOLD:-85}"
 DISK_THRESHOLD="${DISK_THRESHOLD:-85}"
@@ -52,27 +52,27 @@ info() {
     echo "[\$TS] INFO: \$1" >> "\$LOG"
 }
 
-# --- CPU usage (1-min average as %% of core count) ---
+# --- CPU usage (1-min average as % of core count) ---
 CPU_LOAD=\$(awk '{print \$1}' /proc/loadavg)
 CORES=\$(nproc)
 CPU_PERCENT=\$(awk -v load="\$CPU_LOAD" -v cores="\$CORES" 'BEGIN { printf "%.0f", (load / cores) * 100 }')
-info "CPU load: \${CPU_PERCENT}%% (threshold: \${CPU_THRESHOLD}%%)"
+info "CPU load: \${CPU_PERCENT}% (threshold: \${CPU_THRESHOLD}%)"
 if [[ "\$CPU_PERCENT" -ge "\$CPU_THRESHOLD" ]]; then
-    alert "High CPU load: \${CPU_PERCENT}%%"
+    alert "High CPU load: \${CPU_PERCENT}%"
 fi
 
 # --- Memory usage ---
 MEM_PERCENT=\$(free | awk '/Mem:/ {printf "%.0f", (\$3/\$2)*100}')
-info "Memory usage: \${MEM_PERCENT}%% (threshold: \${MEM_THRESHOLD}%%)"
+info "Memory usage: \${MEM_PERCENT}% (threshold: \${MEM_THRESHOLD}%)"
 if [[ "\$MEM_PERCENT" -ge "\$MEM_THRESHOLD" ]]; then
-    alert "High memory usage: \${MEM_PERCENT}%%"
+    alert "High memory usage: \${MEM_PERCENT}%"
 fi
 
 # --- Disk usage (root partition) ---
-DISK_PERCENT=\$(df / | awk 'NR==2 {gsub("%%","",\$5); print \$5}')
-info "Disk usage (/): \${DISK_PERCENT}%% (threshold: \${DISK_THRESHOLD}%%)"
+DISK_PERCENT=\$(df / | awk 'NR==2 {gsub("%","",\$5); print \$5}')
+info "Disk usage (/): \${DISK_PERCENT}% (threshold: \${DISK_THRESHOLD}%)"
 if [[ "\$DISK_PERCENT" -ge "\$DISK_THRESHOLD" ]]; then
-    alert "High disk usage on /: \${DISK_PERCENT}%%"
+    alert "High disk usage on /: \${DISK_PERCENT}%"
 fi
 
 # --- Failed SSH login attempts in last hour ---
