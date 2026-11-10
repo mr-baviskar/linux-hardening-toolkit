@@ -1,0 +1,7 @@
+---
+- name: Reload systemd and restart health-monitor timer
+  ansible.builtin.systemd:
+    name: health-monitor.timer
+    state: restarted
+    enabled: true
+    daemon_reload: true

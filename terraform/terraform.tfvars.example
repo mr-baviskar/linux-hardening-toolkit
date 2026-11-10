@@ -1,0 +1,31 @@
+# -----------------------------------------------------------------------------
+# Example variable values. Copy to `terraform.tfvars` and adjust as needed.
+#
+# Do NOT commit real secrets. Provide the DigitalOcean token through the
+# DIGITALOCEAN_TOKEN (or DO_TOKEN) environment variable rather than here:
+#
+#   export DIGITALOCEAN_TOKEN="dop_v1_xxxxxxxxxxxxxxxx"
+# -----------------------------------------------------------------------------
+
+# do_token = "dop_v1_xxxxxxxxxxxxxxxx"   # prefer the environment variable
+
+region       = "blr1"
+droplet_size = "s1-1vcpu-1gb"
+droplet_name = "hardening-toolkit"
+ssh_key_name = "hardening-toolkit-key"
+admin_user   = "deploy"
+
+# Replace with your real public key(s).
+admin_authorized_keys = [
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExample you@laptop",
+]
+
+enable_firewall = true
+
+# Tighten this to your own IP for anything beyond a quick test.
+allowed_ssh_cidrs = ["203.0.113.4/32"]
+
+# Uncomment to expose web ports publicly.
+# web_ports = ["80", "443"]
+
+tags = ["hardening", "devops"]

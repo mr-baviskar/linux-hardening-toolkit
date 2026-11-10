@@ -1,0 +1,41 @@
+---
+- name: Ensure the toolkit log directory exists
+  ansible.builtin.file:
+    path: "{{ toolkit_log_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the health monitor script
+  ansible.builtin.template:
+    src: health-monitor.sh.j2
+    dest: /usr/local/bin/health-monitor.sh
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the health-monitor systemd service
+  ansible.builtin.template:
+    src: health-monitor.service.j2
+    dest: /etc/systemd/system/health-monitor.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd and restart health-monitor timer
+
+- name: Deploy the health-monitor systemd timer
+  ansible.builtin.template:
+    src: health-monitor.timer.j2
+    dest: /etc/systemd/system/health-monitor.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd and restart health-monitor timer
+
+- name: Ensure the health-monitor timer is enabled and started
+  ansible.builtin.systemd:
+    name: health-monitor.timer
+    enabled: true
+    state: started
+    daemon_reload: true

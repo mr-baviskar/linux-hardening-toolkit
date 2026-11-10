@@ -1,0 +1,7 @@
+[Unit]
+Description=Server Health Monitor
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/health-monitor.sh

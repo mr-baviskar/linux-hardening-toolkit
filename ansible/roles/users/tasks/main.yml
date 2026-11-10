@@ -1,0 +1,37 @@
+---
+- name: Ensure the admin user exists (key-only, no password auth)
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    groups: "{{ admin_groups }}"
+    append: true
+    shell: /bin/bash
+    create_home: true
+    state: present
+    # Lock the password field: logins are only possible with an SSH key.
+    password: "!"
+
+- name: Ensure ~/.ssh exists with the correct permissions
+  ansible.builtin.file:
+    path: "{{ admin_home }}/.ssh"
+    state: directory
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0700"
+
+- name: Ensure ~/.ssh/authorized_keys exists (idempotent)
+  ansible.builtin.file:
+    path: "{{ admin_home }}/.ssh/authorized_keys"
+    state: touch
+    owner: "{{ admin_user }}"
+    group: "{{ admin_user }}"
+    mode: "0600"
+    modification_time: preserve
+    access_time: preserve
+
+- name: Install the admin SSH authorized keys
+  ansible.posix.authorized_key:
+    user: "{{ admin_user }}"
+    key: "{{ item }}"
+    state: present
+  loop: "{{ admin_authorized_keys }}"
+  when: admin_authorized_keys | length > 0

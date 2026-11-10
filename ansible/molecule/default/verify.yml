@@ -1,0 +1,79 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Stat the hardened sshd drop-in
+      ansible.builtin.stat:
+        path: /etc/ssh/sshd_config.d/99-hardening.conf
+      register: ssh_dropin
+
+    - name: Assert the sshd drop-in exists
+      ansible.builtin.assert:
+        that:
+          - ssh_dropin.stat.exists
+          - ssh_dropin.stat.mode == "0644"
+
+    - name: Read the sshd drop-in
+      ansible.builtin.slurp:
+        src: /etc/ssh/sshd_config.d/99-hardening.conf
+      register: ssh_dropin_content
+
+    - name: Assert the key SSH directives are present
+      ansible.builtin.assert:
+        that:
+          - "'PermitRootLogin no' in ssh_dropin_content.content | b64decode"
+          - "'PasswordAuthentication no' in ssh_dropin_content.content | b64decode"
+          - "'PubkeyAuthentication yes' in ssh_dropin_content.content | b64decode"
+
+    - name: Stat the fail2ban jail.local
+      ansible.builtin.stat:
+        path: /etc/fail2ban/jail.local
+      register: f2b_jail
+
+    - name: Assert the fail2ban jail exists
+      ansible.builtin.assert:
+        that:
+          - f2b_jail.stat.exists
+
+    - name: Stat the backup runner script
+      ansible.builtin.stat:
+        path: /usr/local/bin/run-backup.sh
+      register: backup_script
+
+    - name: Assert the backup script is present and executable
+      ansible.builtin.assert:
+        that:
+          - backup_script.stat.exists
+          - backup_script.stat.mode == "0755"
+
+    - name: Stat the health monitor script
+      ansible.builtin.stat:
+        path: /usr/local/bin/health-monitor.sh
+      register: health_script
+
+    - name: Assert the health monitor script is present and executable
+      ansible.builtin.assert:
+        that:
+          - health_script.stat.exists
+          - health_script.stat.mode == "0755"
+
+    - name: Check the UFW status
+      ansible.builtin.command:
+        cmd: ufw status
+      changed_when: false
+      register: ufw_status
+
+    - name: Assert UFW is active
+      ansible.builtin.assert:
+        that:
+          - "'Status: active' in ufw_status.stdout"
+
+    - name: Gather the service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert the health-monitor timer is enabled
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['health-monitor.timer'] is defined
+          - ansible_facts.services['health-monitor.timer'].status == 'enabled'

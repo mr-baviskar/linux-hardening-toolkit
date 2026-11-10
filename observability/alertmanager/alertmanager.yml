@@ -1,0 +1,60 @@
+# Alertmanager configuration for the hardened Ubuntu host.
+#
+# The default receiver is a no-op webhook placeholder so Alertmanager starts
+# cleanly without any real notification backend. Replace it (or uncomment the
+# email example) to send real notifications.
+
+global:
+  resolve_timeout: 5m
+
+route:
+  # Default receiver for all alerts.
+  receiver: 'default'
+  # Group alerts by these labels to avoid notification spam.
+  group_by: ['alertname', 'instance', 'severity']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    # Critical alerts go to the critical receiver (falls back to default if
+    # you remove the critical receiver definition below).
+    - matchers:
+        - severity="critical"
+      receiver: 'critical'
+      group_wait: 10s
+      repeat_interval: 1h
+
+receivers:
+  # No-op default: a placeholder webhook that is not expected to answer.
+  # Alertmanager still starts fine and simply logs delivery failures.
+  - name: 'default'
+    webhook_configs:
+      - url: 'http://127.0.0.1:5001/'
+        send_resolved: true
+
+  - name: 'critical'
+    webhook_configs:
+      - url: 'http://127.0.0.1:5001/'
+        send_resolved: true
+    # --- Example email receiver (uncomment and fill in to use) ---
+    # email_configs:
+    #   - to: 'ops@example.com'
+    #     from: 'alertmanager@example.com'
+    #     smarthost: 'smtp.example.com:587'
+    #     auth_username: 'alertmanager@example.com'
+    #     auth_password: 'CHANGE_ME'
+    #     require_tls: true
+
+# --- Example webhook receiver for Slack/Teams/opsgenie-style endpoints ---
+#   - name: 'webhook'
+#     webhook_configs:
+#       - url: 'https://example.com/alerts'
+#         send_resolved: true
+
+inhibit_rules:
+  # If an instance is down, suppress the warning/info noise for the same instance.
+  - source_matchers:
+      - severity="critical"
+    target_matchers:
+      - severity=~"warning|info"
+    equal: ['instance']

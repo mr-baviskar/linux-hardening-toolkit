@@ -1,0 +1,8 @@
+---
+# Shared, toolkit-wide tunables are defined centrally in group_vars/all.yml.
+backup_dir: /var/backups/server-hardening-toolkit
+backup_dirs:
+  - /etc
+backup_retention_days: 7
+backup_cron_hour: 2
+toolkit_log_dir: /var/log/server-hardening-toolkit  # noqa: var-naming[no-role-prefix]

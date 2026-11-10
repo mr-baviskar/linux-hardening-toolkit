@@ -1,0 +1,3 @@
+---
+# Shared, toolkit-wide tunable — defined centrally in group_vars/all.yml.
+toolkit_log_dir: /var/log/server-hardening-toolkit  # noqa: var-naming[no-role-prefix]

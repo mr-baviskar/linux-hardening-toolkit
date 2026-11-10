@@ -1,0 +1,14 @@
+# Terraform provider/plugin cache
+.terraform/
+
+# Terraform state — may contain sensitive data, never commit
+*.tfstate
+*.tfstate.*
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Local variable files (may contain secrets) — keep the example
+*.tfvars
+!*.tfvars.example

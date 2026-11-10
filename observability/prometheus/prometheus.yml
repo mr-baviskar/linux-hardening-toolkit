@@ -1,0 +1,35 @@
+# Prometheus configuration for the hardened Ubuntu host observability stack.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'hardened-ubuntu'
+    monitor: 'observability'
+
+# Alerting rules (mounted from ./prometheus/rules/).
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+# Route firing alerts to Alertmanager.
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  # Prometheus scraping itself.
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Host metrics from node-exporter.
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Scrape Alertmanager so Prometheus can see it (and it can reload/alert).
+  - job_name: 'alertmanager'
+    static_configs:
+      - targets: ['alertmanager:9093']

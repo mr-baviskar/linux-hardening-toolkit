@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  role_name: users
+  author: server-hardening-toolkit
+  description: Create the admin user, add it to sudo, and prepare key-only SSH access.
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+  galaxy_tags:
+    - hardening
+    - users
+    - ssh
+dependencies: []

@@ -1,0 +1,8 @@
+---
+# Shared, toolkit-wide tunables are defined centrally in group_vars/all.yml.
+health_cpu_threshold: 85  # noqa: var-naming[no-role-prefix]
+health_mem_threshold: 85  # noqa: var-naming[no-role-prefix]
+health_disk_threshold: 85  # noqa: var-naming[no-role-prefix]
+health_interval: "15min"  # noqa: var-naming[no-role-prefix]
+toolkit_log_dir: /var/log/server-hardening-toolkit  # noqa: var-naming[no-role-prefix]
+health_log: "{{ toolkit_log_dir }}/health-monitor.log"  # noqa: var-naming[no-role-prefix]

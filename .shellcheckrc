@@ -1,0 +1,11 @@
+# ShellCheck configuration for the toolkit.
+#
+# The hardening modules deliberately rely on a few patterns that ShellCheck
+# flags by default. Rather than rewrite battle-tested scripts, we silence the
+# specific codes that are intentional here:
+#
+#   SC2016 - single-quoted sed/regex patterns that must stay literal
+#            (e.g. matching "${distro_id}" inside 50unattended-upgrades)
+#   SC2174 - `mkdir -p -m 700` on the shared STATE_DIR (only the leaf needs 700)
+#   SC2294 - the modules' `run()` helper evaluates a command string on purpose
+disable=SC2016,SC2174,SC2294

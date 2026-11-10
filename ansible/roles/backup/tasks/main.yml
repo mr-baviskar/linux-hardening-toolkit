@@ -1,0 +1,33 @@
+---
+- name: Ensure the backup directory exists
+  ansible.builtin.file:
+    path: "{{ backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Ensure the toolkit log directory exists
+  ansible.builtin.file:
+    path: "{{ toolkit_log_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the backup runner script
+  ansible.builtin.template:
+    src: run-backup.sh.j2
+    dest: /usr/local/bin/run-backup.sh
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Schedule the nightly backup
+  ansible.builtin.cron:
+    name: server-hardening-backup
+    cron_file: server-hardening-backup
+    user: root
+    minute: "0"
+    hour: "{{ backup_cron_hour }}"
+    job: /usr/local/bin/run-backup.sh

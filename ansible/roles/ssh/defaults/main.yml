@@ -1,0 +1,7 @@
+---
+# Defaults for the ssh role. group_vars/all.yml overrides these.
+ssh_port: 22
+# Users permitted to authenticate over SSH. Empty list => no AllowUsers line.
+ssh_allow_users: []
+# Ubuntu ships the unit as 'ssh'; the role resolves the real name at runtime.
+ssh_service_name: ssh

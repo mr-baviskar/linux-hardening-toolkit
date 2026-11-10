@@ -1,0 +1,61 @@
+#!/bin/bash
+###############################################################################
+# Managed by Ansible — server-hardening-toolkit health monitor
+# Checks CPU load, memory, disk, failed SSH logins and Fail2Ban bans.
+###############################################################################
+set -euo pipefail
+
+LOG="{{ health_log }}"
+CPU_THRESHOLD={{ health_cpu_threshold }}
+MEM_THRESHOLD={{ health_mem_threshold }}
+DISK_THRESHOLD={{ health_disk_threshold }}
+TS="$(date '+%Y-%m-%d %H:%M:%S')"
+
+alert() {
+    echo "[$TS] ALERT: $1" | tee -a "$LOG"
+    logger -t health-monitor "ALERT: $1"
+}
+
+info() {
+    echo "[$TS] INFO: $1" >> "$LOG"
+}
+
+# --- CPU usage (1-min load average as % of core count) ---
+CPU_LOAD=$(awk '{print $1}' /proc/loadavg)
+CORES=$(nproc)
+CPU_PERCENT=$(awk -v load="$CPU_LOAD" -v cores="$CORES" 'BEGIN { printf "%.0f", (load / cores) * 100 }')
+info "CPU load: ${CPU_PERCENT}% (threshold: ${CPU_THRESHOLD}%)"
+if [[ "$CPU_PERCENT" -ge "$CPU_THRESHOLD" ]]; then
+    alert "High CPU load: ${CPU_PERCENT}%"
+fi
+
+# --- Memory usage ---
+MEM_PERCENT=$(free | awk '/Mem:/ {printf "%.0f", ($3/$2)*100}')
+info "Memory usage: ${MEM_PERCENT}% (threshold: ${MEM_THRESHOLD}%)"
+if [[ "$MEM_PERCENT" -ge "$MEM_THRESHOLD" ]]; then
+    alert "High memory usage: ${MEM_PERCENT}%"
+fi
+
+# --- Disk usage (root partition) ---
+DISK_PERCENT=$(df / | awk 'NR==2 {gsub("%","",$5); print $5}')
+info "Disk usage (/): ${DISK_PERCENT}% (threshold: ${DISK_THRESHOLD}%)"
+if [[ "$DISK_PERCENT" -ge "$DISK_THRESHOLD" ]]; then
+    alert "High disk usage on /: ${DISK_PERCENT}%"
+fi
+
+# --- Failed SSH login attempts in the last hour (systemd journal) ---
+if command -v journalctl &>/dev/null; then
+    FAILED_LOGINS=$(journalctl -u ssh --since "-1 hour" 2>/dev/null | grep -c "Failed password" || true)
+    info "Failed SSH logins (last hour): ${FAILED_LOGINS}"
+    if [[ "$FAILED_LOGINS" -ge 10 ]]; then
+        alert "${FAILED_LOGINS} failed SSH login attempts in the last hour"
+    fi
+fi
+
+# --- Fail2Ban banned IP count ---
+if command -v fail2ban-client &>/dev/null; then
+    BANNED=$(fail2ban-client status sshd 2>/dev/null | grep "Currently banned" | awk -F: '{print $2}' | tr -d ' ' || echo 0)
+    info "Currently banned IPs (sshd jail): ${BANNED}"
+fi
+
+info "Health check complete."

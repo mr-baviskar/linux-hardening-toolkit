@@ -1,0 +1,16 @@
+# Copy this file to `inventory` (or any name you like) and edit it:
+#
+#   cp inventory.example inventory
+#
+# Then run the playbook with:
+#   ansible-playbook -i inventory site.yml
+#
+# The connection user (ansible_user) only needs sudo — it does not have to be
+# the admin user created by this playbook.
+
+[servers]
+# Uncomment and edit for a real host:
+# web01 ansible_host=203.0.113.10 ansible_ssh_private_key_file=~/.ssh/id_ed25519
+
+[servers:vars]
+ansible_user=ubuntu

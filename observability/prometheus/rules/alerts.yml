@@ -1,0 +1,78 @@
+# Alerting rules for the hardened Ubuntu host.
+#
+# Thresholds mirror the toolkit's shell health monitor (scripts/08-health-monitor.sh):
+#   CPU > 85%, memory > 85%, disk > 85%, SSH brute-force.
+# All expressions use standard node_exporter metrics.
+
+groups:
+  - name: node-health
+    interval: 30s
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Instance {{ $labels.instance }} is down'
+          description: 'The {{ $labels.job }} target {{ $labels.instance }} has been unreachable for more than 1 minute.'
+
+      - alert: HighCpuLoad
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High CPU load on {{ $labels.instance }}'
+          description: 'CPU utilisation on {{ $labels.instance }} has been {{ printf "%.1f" $value }}% for 5m (threshold 85%).'
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High memory usage on {{ $labels.instance }}'
+          description: 'Memory usage on {{ $labels.instance }} has been {{ printf "%.1f" $value }}% for 5m (threshold 85%).'
+
+      - alert: LowDiskSpace
+        expr: (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs|squashfs|overlay|ramfs|autofs",mountpoint!~"/run.*|/sys.*|/proc.*"} / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.lxcfs|squashfs|overlay|ramfs|autofs",mountpoint!~"/run.*|/sys.*|/proc.*"})) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Low disk space on {{ $labels.instance }} ({{ $labels.mountpoint }})'
+          description: 'Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has been {{ printf "%.1f" $value }}% full for 10m (threshold 85%).'
+
+      # NOTE: node_exporter does NOT expose SSH authentication failures (no syslog/
+      # journal collector). Rather than invent a metric that does not exist, this
+      # rule uses node_netstat_Tcp_PassiveOpens - the rate of server-side (inbound)
+      # TCP connection attempts - as a justified host-level proxy for a connection
+      # flood / brute-force burst. For exact failed-login counts wire up Fail2Ban
+      # (see observability/README.md).
+      - alert: TooManyFailedSshLogins
+        expr: rate(node_netstat_Tcp_PassiveOpens[5m]) > 25
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Possible SSH brute-force on {{ $labels.instance }}'
+          description: 'Inbound TCP connection rate on {{ $labels.instance }} has been {{ printf "%.1f" $value }}/s for 5m (threshold 25/s), consistent with a brute-force/scan burst. node_exporter cannot report SSH auth failures directly; see observability/README.md for exact-count options.'
+
+      - alert: HighSystemLoad
+        expr: (node_load5 / count by (instance) (node_cpu_seconds_total{mode="idle"})) > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High system load on {{ $labels.instance }}'
+          description: '5-minute load average per CPU core on {{ $labels.instance }} has been {{ printf "%.2f" $value }} for 10m (threshold 2.0).'
+
+      - alert: NodeRebooted
+        expr: (time() - node_boot_time_seconds) < 600
+        for: 0m
+        labels:
+          severity: info
+        annotations:
+          summary: '{{ $labels.instance }} rebooted'
+          description: '{{ $labels.instance }} has an uptime of only {{ printf "%.0f" $value }} seconds (< 10 minutes).'

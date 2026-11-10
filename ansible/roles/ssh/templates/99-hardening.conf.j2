@@ -1,0 +1,16 @@
+# Managed by Ansible — server-hardening-toolkit
+# Drop-in SSH hardening. Included from /etc/ssh/sshd_config via
+# "Include /etc/ssh/sshd_config.d/*.conf".
+Port {{ ssh_port }}
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+UsePAM yes
+X11Forwarding no
+MaxAuthTries 3
+ClientAliveInterval 300
+ClientAliveCountMax 2
+{% if ssh_allow_users | length > 0 %}
+AllowUsers {{ ssh_allow_users | join(' ') }}
+{% endif %}

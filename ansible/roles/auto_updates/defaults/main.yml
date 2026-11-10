@@ -1,0 +1,3 @@
+---
+# Defaults for the auto_updates role. group_vars/all.yml overrides these.
+auto_updates_automatic_reboot: false

@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: ssh
+  author: server-hardening-toolkit
+  description: Harden sshd via a validated drop-in config (key-only, no root login).
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+  galaxy_tags:
+    - hardening
+    - ssh
+dependencies: []

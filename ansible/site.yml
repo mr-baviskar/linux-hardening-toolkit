@@ -1,0 +1,28 @@
+---
+# =============================================================================
+# Server Hardening Toolkit — main playbook
+#
+#   ansible-playbook -i inventory site.yml              # apply everything
+#   ansible-playbook -i inventory site.yml --check      # dry run
+#   ansible-playbook -i inventory site.yml --tags ssh   # one role only
+# =============================================================================
+- name: Harden Ubuntu servers
+  hosts: servers
+  become: true
+  roles:
+    - role: users
+      tags: [users]
+    - role: ssh
+      tags: [ssh]
+    - role: firewall
+      tags: [firewall]
+    - role: fail2ban
+      tags: [fail2ban]
+    - role: auto_updates
+      tags: [auto_updates]
+    - role: logrotate
+      tags: [logrotate]
+    - role: backup
+      tags: [backup]
+    - role: health_monitor
+      tags: [health_monitor]

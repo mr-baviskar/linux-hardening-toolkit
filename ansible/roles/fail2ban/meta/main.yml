@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  role_name: fail2ban
+  author: server-hardening-toolkit
+  description: Install and configure Fail2Ban with an sshd jail.
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+  galaxy_tags:
+    - hardening
+    - fail2ban
+    - security
+dependencies: []

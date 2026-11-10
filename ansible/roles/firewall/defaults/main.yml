@@ -1,0 +1,5 @@
+---
+# Shared, toolkit-wide tunables are defined centrally in group_vars/all.yml.
+ufw_allow_http: false  # noqa: var-naming[no-role-prefix]
+ufw_allow_https: true  # noqa: var-naming[no-role-prefix]
+ufw_extra_ports: []  # noqa: var-naming[no-role-prefix]

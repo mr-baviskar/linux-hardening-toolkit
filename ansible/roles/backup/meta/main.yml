@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: backup
+  author: server-hardening-toolkit
+  description: Install a timestamped backup script and schedule it via cron.
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+  galaxy_tags:
+    - hardening
+    - backup
+dependencies: []

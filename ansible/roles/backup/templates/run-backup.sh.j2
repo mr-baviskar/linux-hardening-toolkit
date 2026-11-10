@@ -1,0 +1,29 @@
+#!/bin/bash
+###############################################################################
+# Managed by Ansible — server-hardening-toolkit backup runner
+###############################################################################
+set -euo pipefail
+
+BACKUP_DIR="{{ backup_dir }}"
+RETENTION_DAYS="{{ backup_retention_days }}"
+DATE="$(date +%F_%H-%M-%S)"
+HOSTNAME="$(hostname)"
+ARCHIVE="${BACKUP_DIR}/backup-${HOSTNAME}-${DATE}.tar.gz"
+LOG="{{ toolkit_log_dir }}/backup.log"
+
+DIRS_TO_BACKUP="{{ backup_dirs | join(' ') }}"
+
+echo "[$(date)] Starting backup..." >> "$LOG"
+
+tar -czf "$ARCHIVE" $DIRS_TO_BACKUP 2>> "$LOG" || {
+    echo "[$(date)] Backup FAILED" >> "$LOG"
+    exit 1
+}
+
+echo "[$(date)] Backup created: $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))" >> "$LOG"
+
+# Prune old backups
+find "$BACKUP_DIR" -name "backup-*.tar.gz" -mtime "+$RETENTION_DAYS" -delete
+echo "[$(date)] Pruned backups older than $RETENTION_DAYS days" >> "$LOG"
+
+echo "[$(date)] Backup complete." >> "$LOG"

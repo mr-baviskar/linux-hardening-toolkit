@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  role_name: logrotate
+  author: server-hardening-toolkit
+  description: Install logrotate and rotate the toolkit log glob.
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+  galaxy_tags:
+    - hardening
+    - logrotate
+    - logging
+dependencies: []

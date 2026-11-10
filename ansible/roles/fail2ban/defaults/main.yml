@@ -1,0 +1,5 @@
+---
+# Defaults for the fail2ban role. group_vars/all.yml overrides these.
+fail2ban_bantime: "2h"
+fail2ban_findtime: "10m"
+fail2ban_maxretry: 4

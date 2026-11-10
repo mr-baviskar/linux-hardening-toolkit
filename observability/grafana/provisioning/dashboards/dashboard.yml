@@ -1,0 +1,14 @@
+# Grafana dashboard provider: loads dashboard JSON files from disk.
+apiVersion: 1
+
+providers:
+  - name: 'node-overview'
+    orgId: 1
+    folder: ''
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

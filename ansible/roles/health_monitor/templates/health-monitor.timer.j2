@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Server Health Monitor every {{ health_interval }}
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec={{ health_interval }}
+Unit=health-monitor.service
+
+[Install]
+WantedBy=timers.target

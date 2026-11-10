@@ -1,0 +1,28 @@
+---
+- name: Ensure logrotate is installed
+  ansible.builtin.apt:
+    name: logrotate
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure the toolkit log directory exists
+  ansible.builtin.file:
+    path: "{{ toolkit_log_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the toolkit logrotate config
+  ansible.builtin.template:
+    src: server-hardening-toolkit.j2
+    dest: /etc/logrotate.d/server-hardening-toolkit
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Validate the logrotate config
+  ansible.builtin.command:
+    cmd: logrotate --debug /etc/logrotate.d/server-hardening-toolkit
+  changed_when: false

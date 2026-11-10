@@ -1,0 +1,10 @@
+---
+# Shared, toolkit-wide tunables are defined centrally in group_vars/all.yml.
+# They are mirrored here so the role documents its inputs; the unprefixed
+# names are intentional (see the noqa markers).
+admin_user: deploy  # noqa: var-naming[no-role-prefix]
+admin_groups:  # noqa: var-naming[no-role-prefix]
+  - sudo
+admin_authorized_keys: []  # noqa: var-naming[no-role-prefix]
+# Home directory of the admin user (root lives in /root).
+admin_home: "{{ '/root' if admin_user == 'root' else '/home/' + admin_user }}"  # noqa: var-naming[no-role-prefix]
